@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Bot, Building2, Megaphone, Rocket } from "lucide-react";
+import { Bot, Building2, ClipboardList, Megaphone, Rocket } from "lucide-react";
 import { InitiativePage } from "@/components/landing/InitiativePage";
 
 export const metadata: Metadata = {
   title: "Launch My Startup — AfriGrow Hub",
   description:
-    "Launch your African startup with AI-powered profiles, marketing, and growth tools.",
+    "Save a startup idea for any country, then use AfriGrow profile, directory, and marketing tools. A saved project does not register a company.",
 };
 
 export default function LaunchMyStartupPage() {
@@ -13,8 +13,14 @@ export default function LaunchMyStartupPage() {
     <InitiativePage
       eyebrow="Initiatives"
       title="Launch My Startup"
-      description="Starting a new business in Africa? AfriGrow Hub gives you the tools to look professional, promote early, and find your first customers and partners — without hiring a full team."
+      description="Starting in Africa, the UK, or another country? Save the idea, the market, and what you already have, then use the profile, directory, and marketing tools on AfriGrow Hub. Saving a project does not register a company."
       highlights={[
+        {
+          icon: ClipboardList,
+          title: "My startup workspace",
+          description:
+            "Save one or more ideas with country, customers, budget, and stage. Blank answers stay blank, and you can resume later.",
+        },
         {
           icon: Rocket,
           title: "Launch in days, not months",
@@ -47,6 +53,11 @@ export default function LaunchMyStartupPage() {
             "Sign up with your business name, type, and contact details — takes under 5 minutes.",
         },
         {
+          title: "Save a startup project",
+          description:
+            "Record the idea and the country you will serve. Leave unknown questions blank and return when you know more.",
+        },
+        {
           title: "Build your profile",
           description:
             "Add your story, services, and location so customers know who you are.",
@@ -58,9 +69,9 @@ export default function LaunchMyStartupPage() {
         },
       ]}
       cta={{
-        label: "Launch your startup",
-        href: "/join",
-        secondary: { label: "See how it works", href: "/#how-it-works" },
+        label: "Start your plan",
+        href: "/dashboard/startup",
+        secondary: { label: "Join free", href: "/join" },
       }}
     />
   );

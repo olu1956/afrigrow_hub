@@ -11,6 +11,8 @@ type CountrySelectProps = {
   className?: string;
   disabled?: boolean;
   required?: boolean;
+  allowEmpty?: boolean;
+  emptyLabel?: string;
 };
 
 export function CountrySelect({
@@ -21,6 +23,8 @@ export function CountrySelect({
   className,
   disabled = false,
   required = false,
+  allowEmpty = false,
+  emptyLabel = "Not sure yet",
 }: CountrySelectProps) {
   return (
     <select
@@ -32,9 +36,13 @@ export function CountrySelect({
       onChange={(e) => onChange(e.target.value)}
       className={className}
     >
-      <option value="" disabled>
-        Select country
-      </option>
+      {allowEmpty ? (
+        <option value="">{emptyLabel}</option>
+      ) : (
+        <option value="" disabled>
+          Select country
+        </option>
+      )}
       <optgroup label="Africa">
         {africanCountryOptions.map((item) => (
           <option key={item.value} value={item.value}>

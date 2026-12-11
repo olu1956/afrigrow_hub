@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   Megaphone,
   MessageSquare,
+  Rocket,
   Settings,
   TrendingUp,
   Wallet,
@@ -110,6 +111,12 @@ export const workspaceModules: NavItem[] = [
     href: "/dashboard/training",
     icon: GraduationCap,
     description: "Courses & live sessions",
+  },
+  {
+    label: "Startup plan",
+    href: "/dashboard/startup",
+    icon: Rocket,
+    description: "Workspace and written draft",
   },
   {
     label: "Analytics",
