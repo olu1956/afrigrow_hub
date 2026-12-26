@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { PiggyBank, Search, Target, Wallet } from "lucide-react";
+import { LineChart, PiggyBank, Search, Target, Wallet } from "lucide-react";
 import { DashboardPageLayout } from "@/components/dashboard/DashboardPageLayout";
 import { DashboardStatGrid } from "@/components/dashboard/DashboardPageCanvas";
 import { ApplicationModal } from "@/components/funding/ApplicationModal";
@@ -241,6 +242,15 @@ export function FundingAgent() {
     <DashboardPageLayout
       title="Finance & Funding Agent"
       description="Discover grants and loans matched to your country and profile — then prepare your checklist before applying on the provider's site."
+      action={
+        <Link
+          href="/dashboard/funding/risk"
+          className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark"
+        >
+          <LineChart className="h-4 w-4" />
+          Cash & risk calculator
+        </Link>
+      }
       heroExtra={
         loadingProfile || error || setupWarning || catalogueNotice || savedNotice ? (
           <>
@@ -301,11 +311,28 @@ export function FundingAgent() {
             onFundingPurposeChange={setFundingPurpose}
             onSubmit={handleSaveProfile}
           />
-          <ReadinessChecklist
-            completed={completed}
-            onToggle={toggleItem}
-            readiness={readiness}
-          />
+          <div id="funding-readiness">
+            <ReadinessChecklist
+              completed={completed}
+              onToggle={toggleItem}
+              readiness={readiness}
+            />
+          </div>
+          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+            <h2 className="font-semibold text-foreground">Cash & risk calculator</h2>
+            <p className="mt-2 text-sm text-muted">
+              Use your cash, monthly revenue, and costs to check runway, break-even, margins,
+              grants versus credit, and FX. This sits beside the checklist. Your funding
+              readiness stays {readiness}% from the items above.
+            </p>
+            <Link
+              href="/dashboard/funding/risk"
+              className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+            >
+              <LineChart className="h-4 w-4" />
+              Open the calculator
+            </Link>
+          </section>
         </div>
 
         <div className="space-y-5 lg:col-span-3">
