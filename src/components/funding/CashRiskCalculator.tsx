@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   BarChart3,
+  Coins,
   Globe2,
   Landmark,
   ShieldCheck,
@@ -25,12 +26,17 @@ import { getFundingProfileAction } from "@/lib/auth/funding-actions";
 import { calculateReadiness, defaultCompletedItems } from "@/lib/funding-data";
 import {
   BUSINESS_PILLARS,
+  CALCULATOR_CURRENCIES,
+  CALCULATOR_CURRENCY_ORDER,
   PILLAR_LIST,
+  defaultCalculatorCurrencyCode,
   defaultCashInputs,
   formatCashAmount,
   formatPct,
+  rescaleCashAmount,
   simulateBusinessCashFlow,
   type BusinessPillarSlug,
+  type CalculatorCurrencyCode,
 } from "@/lib/funding/business-risk";
 import {
   fundingCurrencyHint,
@@ -68,15 +74,20 @@ export function CashRiskCalculator() {
   const { hydrated, authEnabled } = useSession();
   const { business } = useDashboardBusiness();
   const country = business.country.trim();
-  const currency = useMemo(() => resolveBusinessCurrency(country), [country]);
+  const businessCurrency = useMemo(() => resolveBusinessCurrency(country), [country]);
   const defaults = useMemo(
-    () => defaultCashInputs(currency.exampleAmount, 0),
-    [currency.exampleAmount],
+    () => defaultCashInputs(businessCurrency.exampleAmount, 0),
+    [businessCurrency.exampleAmount],
   );
 
   const initialized = useRef(false);
+  const currencyTouched = useRef(false);
   const [view, setView] = useState<ViewId>("overview");
   const [months, setMonths] = useState(24);
+  const [currencyCode, setCurrencyCode] = useState<CalculatorCurrencyCode>(
+    defaultCalculatorCurrencyCode(businessCurrency.code),
+  );
+  const currency = CALCULATOR_CURRENCIES[currencyCode];
   const [startingCash, setStartingCash] = useState(String(defaults.startingCash));
   const [monthlyRevenue, setMonthlyRevenue] = useState(String(defaults.monthlyRevenue));
   const [monthlyCosts, setMonthlyCosts] = useState(String(defaults.monthlyCosts));
@@ -95,13 +106,18 @@ export function CashRiskCalculator() {
   const readiness = useMemo(() => calculateReadiness(completed), [completed]);
 
   useEffect(() => {
-    const next = defaultCashInputs(currency.exampleAmount, annualRevenue);
+    if (!hydrated || currencyTouched.current) return;
+    setCurrencyCode(defaultCalculatorCurrencyCode(businessCurrency.code));
+  }, [businessCurrency.code, hydrated]);
+
+  useEffect(() => {
+    const next = defaultCashInputs(businessCurrency.exampleAmount, annualRevenue);
     if (!initialized.current) {
       setStartingCash(String(next.startingCash));
       setMonthlyRevenue(String(next.monthlyRevenue));
       setMonthlyCosts(String(next.monthlyCosts));
     }
-  }, [annualRevenue, currency.exampleAmount]);
+  }, [annualRevenue, businessCurrency.exampleAmount]);
 
   useEffect(() => {
     if (!hydrated || initialized.current) return;
@@ -119,13 +135,13 @@ export function CashRiskCalculator() {
         const savedAnnual = result.profile.annual_revenue;
         setAnnualRevenue(savedAnnual);
         setCompleted(new Set(result.profile.recommendations.completedChecklist));
-        const next = defaultCashInputs(currency.exampleAmount, savedAnnual);
+        const next = defaultCashInputs(businessCurrency.exampleAmount, savedAnnual);
         setStartingCash(String(next.startingCash));
         setMonthlyRevenue(String(next.monthlyRevenue));
         setMonthlyCosts(String(next.monthlyCosts));
         if (savedAnnual > 0) {
           setPrefillNote(
-            `Monthly revenue starts from the annual revenue saved on your funding profile (${currency.code}).`,
+            `Monthly revenue starts from the annual revenue saved on your funding profile (${businessCurrency.code}).`,
           );
         }
       }
@@ -134,7 +150,16 @@ export function CashRiskCalculator() {
     }
 
     void loadProfile();
-  }, [authEnabled, currency.code, currency.exampleAmount, hydrated]);
+  }, [authEnabled, businessCurrency.code, businessCurrency.exampleAmount, hydrated]);
+
+  function switchCurrency(nextCode: CalculatorCurrencyCode) {
+    if (nextCode === currencyCode) return;
+    setStartingCash(String(rescaleCashAmount(parseAmount(startingCash), currencyCode, nextCode)));
+    setMonthlyRevenue(String(rescaleCashAmount(parseAmount(monthlyRevenue), currencyCode, nextCode)));
+    setMonthlyCosts(String(rescaleCashAmount(parseAmount(monthlyCosts), currencyCode, nextCode)));
+    currencyTouched.current = true;
+    setCurrencyCode(nextCode);
+  }
 
   const cash = parseAmount(startingCash);
   const revenue = parseAmount(monthlyRevenue);
@@ -225,6 +250,9 @@ export function CashRiskCalculator() {
                 : "Set your country in Profile or Settings to use local currency."}
             </p>
             <p className="mt-1 text-xs text-muted">{fundingCurrencyHint(country)}</p>
+            <p className="mt-1 text-xs text-muted">
+              Currency switching uses fixed approximate rates, not live FX.
+            </p>
             {prefillNote ? <p className="mt-2 text-xs text-muted">{prefillNote}</p> : null}
           </div>
           <div className="rounded-xl border border-primary/20 bg-primary-light/40 px-4 py-3">
@@ -254,6 +282,26 @@ export function CashRiskCalculator() {
               Enter starting cash, monthly revenue, and monthly costs. Risk scores on each view come
               from the operating model you pick, not from a second readiness percentage.
             </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 inline-flex items-center gap-1.5 text-xs font-medium text-muted">
+              <Coins className="h-3.5 w-3.5" />
+              Currency
+            </span>
+            {CALCULATOR_CURRENCY_ORDER.map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => switchCurrency(code)}
+                className={`rounded-lg px-2 py-1 text-[11px] font-semibold ${
+                  currencyCode === code
+                    ? "bg-primary text-white"
+                    : "bg-primary-light text-primary hover:bg-primary-light/70"
+                }`}
+              >
+                {code}
+              </button>
+            ))}
           </div>
           <button
             type="button"

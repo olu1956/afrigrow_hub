@@ -4,6 +4,67 @@ export type BusinessPillarSlug =
   | "performance"
   | "fx-cross-border";
 
+export type CalculatorCurrencyCode =
+  | "USD"
+  | "GBP"
+  | "EUR"
+  | "NGN"
+  | "KES"
+  | "GHS"
+  | "ZAR";
+
+export type CalculatorCurrency = {
+  code: CalculatorCurrencyCode;
+  symbol: string;
+  locale: string;
+  rateFromUsd: number;
+};
+
+/** Fixed display rates from the original analyzer. Not live FX. */
+export const CALCULATOR_CURRENCIES: Record<CalculatorCurrencyCode, CalculatorCurrency> = {
+  USD: { code: "USD", symbol: "$", locale: "en-US", rateFromUsd: 1 },
+  GBP: { code: "GBP", symbol: "£", locale: "en-GB", rateFromUsd: 0.79 },
+  EUR: { code: "EUR", symbol: "€", locale: "en-IE", rateFromUsd: 0.92 },
+  NGN: { code: "NGN", symbol: "₦", locale: "en-NG", rateFromUsd: 1550 },
+  KES: { code: "KES", symbol: "KSh", locale: "en-KE", rateFromUsd: 129 },
+  GHS: { code: "GHS", symbol: "GH₵", locale: "en-GH", rateFromUsd: 15.5 },
+  ZAR: { code: "ZAR", symbol: "R", locale: "en-ZA", rateFromUsd: 18.2 },
+};
+
+export const CALCULATOR_CURRENCY_ORDER: CalculatorCurrencyCode[] = [
+  "USD",
+  "GBP",
+  "EUR",
+  "NGN",
+  "KES",
+  "GHS",
+  "ZAR",
+];
+
+export function isCalculatorCurrencyCode(code: string): code is CalculatorCurrencyCode {
+  return code in CALCULATOR_CURRENCIES;
+}
+
+export function defaultCalculatorCurrencyCode(
+  businessCurrencyCode: string,
+): CalculatorCurrencyCode {
+  return isCalculatorCurrencyCode(businessCurrencyCode) ? businessCurrencyCode : "USD";
+}
+
+export function rescaleCashAmount(
+  value: number,
+  from: CalculatorCurrencyCode,
+  to: CalculatorCurrencyCode,
+): number {
+  if (from === to) return value;
+  const factor =
+    CALCULATOR_CURRENCIES[to].rateFromUsd / CALCULATOR_CURRENCIES[from].rateFromUsd;
+  const scaled = value * factor;
+  if (scaled >= 1_000_000) return Math.round(scaled / 50_000) * 50_000;
+  if (scaled >= 10_000) return Math.round(scaled / 500) * 500;
+  return Math.round(scaled / 50) * 50;
+}
+
 export type BusinessRiskLevel = "Low" | "Moderate" | "Elevated" | "High";
 
 export interface BusinessSubProfile {
